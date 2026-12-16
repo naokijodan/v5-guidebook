@@ -391,8 +391,41 @@
         <div class="step">
           <span class="num" aria-hidden="true">3</span>
           <span class="st-body">
+            <span class="st-title">📥 「インポート用」シート：3行目から下を行ごと削除</span>
+            <span class="st-text"><strong>3行目から下</strong>の行をまとめて選び、右クリックして<span class="ui">行を削除</span>します。行番号の「3」を押してから、一番下までまとめて選ぶと楽です（Deleteキーで消しても大丈夫です）。1〜2行目の見出しとボタンは消しません。</span>
+            <div class="shot-row">
+              <div class="shot-slot has-img" data-img="images/clear-01.jpg" data-alt="『インポート用』シート。3行目から下を行ごと削除する">📷 画像（インポート用）</div>
+            </div>
+          </span>
+        </div>
+
+        <div class="step">
+          <span class="num" aria-hidden="true">4</span>
+          <span class="st-body">
+            <span class="st-title">📄 「v5インポート」シート：3行目から下を行ごと削除</span>
+            <span class="st-text">同じように、<strong>3行目から下</strong>の行をまとめて選び、右クリックして<span class="ui">行を削除</span>します（Deleteキーで消しても大丈夫です）。1〜2行目の見出しは消しません。</span>
+            <div class="shot-row">
+              <div class="shot-slot has-img" data-img="images/clear-02.jpg" data-alt="『v5インポート』シート。3行目から下を行ごと削除する">📷 画像（v5インポート）</div>
+            </div>
+          </span>
+        </div>
+
+        <div class="step">
+          <span class="num" aria-hidden="true">5</span>
+          <span class="st-body">
+            <span class="st-title">🧾 「作業シート」：C列とH列の値だけ消す</span>
+            <span class="st-text"><strong>C列（label）</strong>と<strong>H列（仕入先コード）</strong>の、<strong>5行目から下</strong>を選んで<span class="ui">Delete</span>キーを押し、<strong>値だけ</strong>消します。作業シートでは<strong>行の削除はしません</strong>。ほかの列もさわりません。</span>
+            <div class="shot-row">
+              <div class="shot-slot has-img" data-img="images/clear-03.jpg" data-alt="『作業シート』。C列とH列の5行目から下を、Deleteキーで値だけ消す">📷 画像（作業シート）</div>
+            </div>
+          </span>
+        </div>
+
+        <div class="step">
+          <span class="num" aria-hidden="true">6</span>
+          <span class="st-body">
             <span class="st-title">▶ やり方は動画で</span>
-            <span class="st-text">安全にクリアする手順は、動画で説明しています。下のボタンを押すと、動画が新しいタブで開きます。</span>
+            <span class="st-text">動画でも、クリアの手順を説明しています。下のボタンを押すと、動画が新しいタブで開きます。</span>
           </span>
         </div>
 
@@ -417,5 +450,219 @@
   </section>
 
   <footer><div class="wrap">一括登録シート V5 😊</div></footer>
+
+  <!-- ========== Lightbox overlay (試作) ========== -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="スクリーンショット拡大表示" aria-hidden="true">
+    <div class="lb-content" id="lbContent">
+      <button type="button" class="lb-close" id="lbClose" aria-label="閉じる">×</button>
+      <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="前の画像">‹</button>
+      <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="次の画像">›</button>
+      <span class="lb-counter" id="lbCounter" aria-live="polite"></span>
+      <!-- 拡大コンテンツ（img もしくはプレースホルダ）はJSで差し込みます -->
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var lightbox = document.getElementById('lightbox');
+    var lbContent = document.getElementById('lbContent');
+    var lbClose = document.getElementById('lbClose');
+    var lbPrev = document.getElementById('lbPrev');
+    var lbNext = document.getElementById('lbNext');
+    var lbCounter = document.getElementById('lbCounter');
+    var lastFocused = null;
+
+    // 現在表示中のグループ（同じ shot-row 内のスロット）と位置
+    var currentGroup = [];
+    var currentIndex = 0;
+
+    // 直前に差し込んだ拡大要素（再オープン時に消すため）
+    var currentMedia = null;
+
+    function clearMedia() {
+      if (currentMedia && currentMedia.parentNode === lbContent) {
+        lbContent.removeChild(currentMedia);
+      }
+      currentMedia = null;
+    }
+
+    // 1つのスロットから拡大表示用の要素を作る
+    function buildMedia(slot) {
+      var dataImg = slot.getAttribute('data-img');
+      var srcImg = slot.querySelector('img');
+      if (dataImg) {
+        // data-img があれば、その画像を拡大表示
+        var bigD = document.createElement('img');
+        bigD.src = dataImg;
+        bigD.alt = slot.getAttribute('data-alt') || '';
+        return bigD;
+      }
+      if (srcImg) {
+        // .shot-slot 内に画像があれば、それを拡大表示（src / alt を引き継ぐ）
+        var big = document.createElement('img');
+        big.src = srcImg.getAttribute('src');
+        big.alt = srcImg.getAttribute('alt') || '';
+        return big;
+      }
+      // 画像未取得（プレースホルダのみ）の場合の代替表示
+      var ph = document.createElement('div');
+      ph.className = 'lb-placeholder';
+      ph.textContent = '📷 ここにスクリーンショットが入ります（後で差し込み）';
+      return ph;
+    }
+
+    // 前へ／次へボタンとカウンターの表示を更新する
+    function updateNav() {
+      var multi = currentGroup.length > 1;
+      lbPrev.style.display = multi ? '' : 'none';
+      lbNext.style.display = multi ? '' : 'none';
+      if (multi) {
+        lbCounter.style.display = '';
+        lbCounter.textContent = (currentIndex + 1) + ' / ' + currentGroup.length;
+        lbPrev.disabled = (currentIndex === 0);
+        lbNext.disabled = (currentIndex === currentGroup.length - 1);
+      } else {
+        lbCounter.style.display = 'none';
+      }
+    }
+
+    // 現在の index の画像を描画し直す
+    function renderCurrent() {
+      clearMedia();
+      currentMedia = buildMedia(currentGroup[currentIndex]);
+      lbContent.appendChild(currentMedia);
+      updateNav();
+    }
+
+    // index を移動して描画する（範囲外は無視）
+    function showAt(index) {
+      if (index < 0 || index >= currentGroup.length) return;
+      currentIndex = index;
+      renderCurrent();
+    }
+
+    function openLightbox(slot) {
+      // 同じ shot-row 内のスロットをグループにする。なければ単独表示
+      var row = slot.closest ? slot.closest('.shot-row') : null;
+      if (row) {
+        currentGroup = Array.prototype.slice.call(row.querySelectorAll('.shot-slot'));
+      } else {
+        currentGroup = [slot];
+      }
+      currentIndex = currentGroup.indexOf(slot);
+      if (currentIndex < 0) currentIndex = 0;
+
+      renderCurrent();
+
+      lastFocused = document.activeElement;
+      lightbox.classList.add('is-open');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      lbClose.focus();
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('is-open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      clearMedia();
+      if (lastFocused && typeof lastFocused.focus === 'function') {
+        lastFocused.focus();
+      }
+      lastFocused = null;
+    }
+
+    // すべての .shot-slot をクリック可能にする
+    var slots = document.querySelectorAll('.shot-slot');
+    Array.prototype.forEach.call(slots, function (slot) {
+      slot.setAttribute('tabindex', '0');
+      slot.setAttribute('role', 'button');
+      slot.addEventListener('click', function () { openLightbox(slot); });
+      // キーボード操作（Enter / Space）でも開ける
+      slot.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+          e.preventDefault();
+          openLightbox(slot);
+        }
+      });
+    });
+
+    // 閉じる: × ボタン
+    lbClose.addEventListener('click', closeLightbox);
+
+    // 前へ／次へボタン
+    lbPrev.addEventListener('click', function () { showAt(currentIndex - 1); });
+    lbNext.addEventListener('click', function () { showAt(currentIndex + 1); });
+
+    // 閉じる: 暗幕（背景）クリック。中央コンテンツのクリックでは閉じない
+    lightbox.addEventListener('click', function (e) {
+      if (e.target === lightbox) {
+        closeLightbox();
+      }
+    });
+
+    // キーボード操作: Esc で閉じる、← → で前後の画像へ
+    document.addEventListener('keydown', function (e) {
+      if (!lightbox.classList.contains('is-open')) return;
+      if (e.key === 'Escape') {
+        closeLightbox();
+      } else if (e.key === 'ArrowLeft') {
+        showAt(currentIndex - 1);
+      } else if (e.key === 'ArrowRight') {
+        showAt(currentIndex + 1);
+      }
+    });
+  })();
+  </script>
+  <!-- 画像を常時表示（2列埋め込み）：data-img を img として埋め込み、クリックで従来どおり拡大 -->
+  <style>
+    .step .shot-row {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 12px; align-items: start;
+    }
+    .step .shot-slot.has-img {
+      display: block; width: auto; margin: 0; padding: 0;
+      border: 1px solid rgba(79,168,255,0.25); border-radius: 12px;
+      background: #fff; overflow: hidden; cursor: zoom-in;
+    }
+    .step .shot-slot.has-img:hover {
+      border-color: rgba(79,168,255,0.55);
+      box-shadow: 0 8px 20px rgba(79,168,255,0.22); transform: none;
+    }
+    .step .shot-slot.has-img img {
+      display: block; width: 100%; height: auto;
+    }
+    .step .shot-slot.has-img .shot-cap {
+      display: block; padding: 6px 8px; text-align: center;
+      font-size: 12px; font-weight: 700; color: #2f7fd1;
+      background: rgba(79,168,255,0.06);
+    }
+    @media (max-width: 600px) {
+      .step .shot-row { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script>
+  (function () {
+    var slots = document.querySelectorAll('.shot-slot.has-img');
+    Array.prototype.forEach.call(slots, function (slot) {
+      if (slot.querySelector('img')) return;
+      var src = slot.getAttribute('data-img');
+      if (!src) return;
+      var label = (slot.textContent || '').replace(/^\s*📷\s*/, '').trim();
+      var img = document.createElement('img');
+      img.src = src;
+      img.alt = slot.getAttribute('data-alt') || '';
+      img.loading = 'lazy';
+      slot.textContent = '';
+      slot.appendChild(img);
+      if (label) {
+        var cap = document.createElement('span');
+        cap.className = 'shot-cap';
+        cap.textContent = label;
+        slot.appendChild(cap);
+      }
+    });
+  })();
+  </script>
 </body>
 </html>
