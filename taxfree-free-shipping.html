@@ -87,6 +87,17 @@
   .info-card a:hover { border-bottom-color: var(--pink); }
   .info-card ul { margin: 6px 0 0 1.3em; }
 
+  /* ---------- HTSUS list ---------- */
+  .hts-title { font-size: 18px; font-weight: 900; margin: 26px 0 10px; }
+  .hts-scroll { overflow-x: auto; background: var(--card); border-radius: 18px; box-shadow: 0 8px 20px rgba(160,140,120,0.10); }
+  .hts { width: 100%; min-width: 640px; border-collapse: collapse; table-layout: fixed; font-size: 15px; line-height: 1.7; }
+  .hts th, .hts td { padding: 11px 18px; text-align: left; border-bottom: 1px solid rgba(0,0,0,0.07); overflow-wrap: anywhere; }
+  .hts th { background: rgba(79,168,255,0.14); font-weight: 900; }
+  .hts th:nth-child(1) { width: 38%; } .hts th:nth-child(2) { width: 42%; } .hts th:nth-child(3) { width: 20%; }
+  .hts tr:last-child td { border-bottom: none; }
+  .hts .code { font-weight: 900; white-space: nowrap; }
+  .hts-ng { margin-top: 28px; }
+
   /* ---------- Steps ---------- */
   .steps { display: grid; gap: 18px; }
   .step {
@@ -245,6 +256,63 @@
           <span class="ic-title">関税がかからない商品とは</span>
           対象の商品は上の注意カードのリンク先で確認してください。
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="hts-list">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="emoji">🇺🇸</span>
+        <h2>関税免除の対象商品とHTSUSコード一覧</h2>
+      </div>
+      <h3 class="hts-title">🎮 ゲーム・音楽・映像</h3>
+      <div class="hts-scroll"><table class="hts">
+        <thead><tr><th scope="col">商品</th><th scope="col">英語タイトル（申告の品名）</th><th scope="col">HTSUS</th></tr></thead>
+        <tbody>
+          <tr><td>ゲーム（ディスク型）</td><td>Used Game Soft CD No Battery</td><td class="code">8523.49.4000</td></tr>
+          <tr><td>ゲーム（Switchなどのカード型）</td><td>Used Game Soft Card No Battery</td><td class="code">8523.51.0000</td></tr>
+          <tr><td>音楽CD・サントラCD</td><td>Used Prerecorded Music CD</td><td class="code">8523.49.3000</td></tr>
+          <tr><td>映画・アニメのDVD（コピー防止つきの市販品）</td><td>Used Prerecorded DVD</td><td class="code">8523.49.4000</td></tr>
+          <tr><td>映画・アニメのBlu-ray（コピー防止つきの市販品）</td><td>Used Prerecorded Blu-ray Disc</td><td class="code">8523.49.4000</td></tr>
+          <tr><td>カセットテープ（録音済み）</td><td>Sound recordings on cassette tapes</td><td class="code">8523.29.4010</td></tr>
+          <tr><td>ビデオテープ（VHS、録画済み）</td><td>Used Prerecorded VHS Video Tape</td><td class="code">8523.29.7010</td></tr>
+          <tr><td>レコード</td><td>Used Vinyl Phonograph Record</td><td class="code">8523.80.1000</td></tr>
+        </tbody>
+      </table></div>
+      <h3 class="hts-title">📚 カード・本・紙もの</h3>
+      <div class="hts-scroll"><table class="hts">
+        <thead><tr><th scope="col">商品</th><th scope="col">英語タイトル（申告の品名）</th><th scope="col">HTSUS</th></tr></thead>
+        <tbody>
+          <tr><td>コレクターカード（ゲーム用でない紙のカード、オフセット印刷）</td><td>Printed collectible character cards, non-game, paper</td><td class="code">4911.99.6000</td></tr>
+          <tr><td>本・漫画（49ページ以上）</td><td>Printed books</td><td class="code">4901.99.0093</td></tr>
+          <tr><td>雑誌（週4回未満の発行）</td><td>Used Printed Magazine</td><td class="code">4902.90.2060</td></tr>
+          <tr><td>楽譜（とじた本）</td><td>Printed Music Score Book</td><td class="code">4904.00.0040</td></tr>
+          <tr><td>ポスター（オフセット印刷、厚さ0.51mm以下）</td><td>Printed Paper Poster</td><td class="code">4911.91.2020</td></tr>
+          <tr><td>ポスター（印刷から20年超）</td><td>Printed Paper Poster, over 20 years old</td><td class="code">4911.91.1000</td></tr>
+        </tbody>
+      </table></div>
+      <h3 class="hts-title">🎨 美術品・収集品</h3>
+      <div class="hts-scroll"><table class="hts">
+        <thead><tr><th scope="col">商品</th><th scope="col">英語タイトル（申告の品名）</th><th scope="col">HTSUS</th></tr></thead>
+        <tbody>
+          <tr><td>切手</td><td>Used Postage Stamps</td><td class="code">9704.00.0000</td></tr>
+          <tr><td>手描きの絵・原画（100年以内、複製は対象外）</td><td>Original Hand-Drawn Artwork</td><td class="code">9701.91.0000</td></tr>
+          <tr><td>オリジナル版画（100年以内、複製は対象外）</td><td>Original Art Print</td><td class="code">9702.90.0000</td></tr>
+        </tbody>
+      </table></div>
+      <div class="info-card c-alert hts-ng">
+        <span class="ic-title">❌ 免除にならないもの（日本製は関税12.5%）</span>
+        <ul>
+          <li>ポケモン・遊戯王などのゲーム用トレカ：<strong>9504.40.0000</strong></li>
+          <li>ゲーム機・コントローラー：<strong>9504.50.0000</strong></li>
+          <li>フィギュア・おもちゃ：<strong>9503.00.0090</strong></li>
+        </ul>
+        ポケモンカードは「コレクション用」と説明しても、米国税関はゲーム用と判断しています（2026年3月）。
+      </div>
+      <div class="info-card c-sun" style="margin-top:14px">
+        <span class="ic-title">確認の状況（2026年12月25日時点）</span>
+        コードは米国の公式関税表で確認しました。Zonosの見積もりで関税0を確認したコードは 8523.49.4000／8523.51.0000／4911.99.6000 です（2026年10月26日）。ほかのコードは見積もりでは未確認なので、初めて送る前にZonosの見積もりで関税0になるか確認してください。
       </div>
     </div>
   </section>
